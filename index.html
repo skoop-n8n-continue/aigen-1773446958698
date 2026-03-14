@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meridian Mall - Interactive Wayfinding</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=k4m9r2">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header id="header">
+      <div class="header-left">
+        <div class="mall-logo">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="8" fill="#00b7af"/>
+            <path d="M8 26V12l10-4 10 4v14" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="14" y="19" width="8" height="7" fill="white"/>
+            <circle cx="18" cy="10" r="2" fill="white"/>
+          </svg>
+        </div>
+        <div class="mall-name">
+          <span class="mall-title">MERIDIAN MALL</span>
+          <span class="mall-subtitle">Interactive Wayfinding</span>
+        </div>
+      </div>
+      <div class="header-center">
+        <div class="search-container">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Search stores, restaurants, services..." autocomplete="off">
+          <button class="clear-search" id="clearSearch" style="display:none">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="you-are-here-badge">
+          <div class="yah-pulse"></div>
+          <span>You Are Here: Main Entrance</span>
+        </div>
+        <div class="clock" id="clock">12:00 PM</div>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div id="main-layout">
+      <!-- Sidebar -->
+      <aside id="sidebar">
+        <!-- Categories -->
+        <div class="categories-section">
+          <div class="section-label">Browse by Category</div>
+          <div class="category-chips" id="categoryChips">
+            <button class="chip active" data-cat="all">All</button>
+            <button class="chip" data-cat="food">🍕 Food & Dining</button>
+            <button class="chip" data-cat="fashion">👗 Fashion</button>
+            <button class="chip" data-cat="electronics">📱 Electronics</button>
+            <button class="chip" data-cat="beauty">💄 Beauty</button>
+            <button class="chip" data-cat="jewelry">💎 Jewelry</button>
+            <button class="chip" data-cat="entertainment">🎬 Entertainment</button>
+            <button class="chip" data-cat="home">🏠 Home & Living</button>
+            <button class="chip" data-cat="services">🏦 Services</button>
+          </div>
+        </div>
+
+        <!-- Store List -->
+        <div class="store-list-section">
+          <div class="list-header">
+            <div class="section-label" id="storeCount">All Stores</div>
+            <div class="floor-toggle-mini">
+              <button class="floor-btn-mini active" data-floor="1">F1</button>
+              <button class="floor-btn-mini" data-floor="2">F2</button>
+              <button class="floor-btn-mini" data-floor="all">All</button>
+            </div>
+          </div>
+          <div class="store-list" id="storeList"></div>
+        </div>
+      </aside>
+
+      <!-- Map Area -->
+      <div id="map-area">
+        <!-- Floor Controls -->
+        <div class="floor-controls">
+          <div class="floor-label">Floor</div>
+          <button class="floor-btn active" id="floor1Btn" data-floor="1">
+            <span class="floor-number">1</span>
+            <span class="floor-desc">Main Level</span>
+          </button>
+          <button class="floor-btn" id="floor2Btn" data-floor="2">
+            <span class="floor-number">2</span>
+            <span class="floor-desc">Upper Level</span>
+          </button>
+          <div class="escalator-hint">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m10 0h3a2 2 0 0 0 2-2v-3"/>
+            </svg>
+            Escalators at Center
+          </div>
+        </div>
+
+        <!-- SVG Map -->
+        <div id="map-viewport">
+          <svg id="mallMap" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+            <!-- Floor 1 Group -->
+            <g id="floor1Map"></g>
+            <!-- Floor 2 Group -->
+            <g id="floor2Map" style="display:none"></g>
+            <!-- Route layer -->
+            <g id="routeLayer"></g>
+            <!-- YAH layer -->
+            <g id="yahLayer"></g>
+          </svg>
+        </div>
+
+        <!-- Map Legend -->
+        <div class="map-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>Food & Dining</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div>Fashion</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div>Electronics</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#ec4899"></div>Beauty</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Jewelry</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#06b6d4"></div>Entertainment</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div>Home</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#6b7280"></div>Services</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Store Detail Panel -->
+    <div id="storePanel" class="store-panel hidden">
+      <div class="store-panel-inner">
+        <button class="close-panel" id="closePanel">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="store-panel-icon" id="panelIcon"></div>
+        <div class="store-panel-info">
+          <div class="store-panel-category" id="panelCategory"></div>
+          <div class="store-panel-name" id="panelName"></div>
+          <div class="store-panel-meta">
+            <div class="meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span id="panelFloor"></span>
+            </div>
+            <div class="meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="panelHours"></span>
+            </div>
+            <div class="meta-item" id="panelPhoneMeta">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 12 19.79 19.79 0 0 1 1.07 3.4 2 2 0 0 1 3.04 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 5 5l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span id="panelPhone"></span>
+            </div>
+          </div>
+          <div class="store-panel-desc" id="panelDesc"></div>
+        </div>
+        <div class="store-panel-actions">
+          <div class="directions-info" id="directionsInfo">
+            <div class="dir-label">Directions from Main Entrance</div>
+            <div class="dir-steps" id="dirSteps"></div>
+          </div>
+          <button class="get-directions-btn" id="getDirectionsBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            Show Route on Map
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="app.js?v=k4m9r2"></script>
+</body>
+</html>
